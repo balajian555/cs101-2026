@@ -1,0 +1,114 @@
+#include <iostream>
+#include <limits>
+#include <cstdlib>
+
+using namespace std;
+
+class TicTacToe {
+private:
+    char board[9];
+    int currentPlayer; // 1 代表 Player 1 (X)，2 代表 Player 2 (O)
+
+    void clearScreen() {
+#ifdef _WIN32
+        system("cls");
+#else
+        system("clear");
+#endif
+    }
+
+    void drawBoard() {
+        clearScreen();
+        cout << "-- Tic Tac Toe -- CSIE@CGU" << endl;
+        cout << "Player 1 (X)  -  Player 2 (O)" << endl << endl;
+
+        cout << "     |     |     " << endl;
+        cout << "  " << board[0] << "  |  " << board[1] << "  |  " << board[2] << endl;
+        cout << "_____|_____|_____" << endl;
+
+        cout << "     |     |     " << endl;
+        cout << "  " << board[3] << "  |  " << board[4] << "  |  " << board[5] << endl;
+        cout << "_____|_____|_____" << endl;
+
+        cout << "     |     |     " << endl;
+        cout << "  " << board[6] << "  |  " << board[7] << "  |  " << board[8] << endl;
+        cout << "     |     |     " << endl << endl;
+    }
+
+    // 回傳值：1 表示有人獲勝，0 表示和局，-1 表示遊戲繼續
+    int checkWin() {
+        const int winPatterns[8][3] = {
+            {0, 1, 2}, {3, 4, 5}, {6, 7, 8}, // 橫排
+            {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, // 直排
+            {0, 4, 8}, {2, 4, 6}             // 斜線
+        };
+
+        for (int i = 0; i < 8; i++) {
+            int a = winPatterns[i][0];
+            int b = winPatterns[i][1];
+            int c = winPatterns[i][2];
+            if (board[a] == board[b] && board[b] == board[c]) {
+                return 1;
+            }
+        }
+
+        // 檢查是否還有未填入的數字格
+        for (int i = 0; i < 9; i++) {
+            if (board[i] != 'X' && board[i] != 'O') {
+                return -1;
+            }
+        }
+
+        return 0; // 全部填滿且無人獲勝 -> 和局
+    }
+
+public:
+    TicTacToe() {
+        for (int i = 0; i < 9; i++) {
+            board[i] = static_cast<char>('1' + i);
+        }
+        currentPlayer = 1;
+    }
+
+    void run() {
+        int status = -1;
+        int choice;
+
+        while (status == -1) {
+            drawBoard();
+            char mark = (currentPlayer == 1) ? 'X' : 'O';
+
+            cout << "Player " << currentPlayer << ", 請輸入『1~9』的數字：";
+            if (!(cin >> choice) || choice < 1 || choice > 9 ||
+                board[choice - 1] == 'X' || board[choice - 1] == 'O') {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "請重新輸入下一步" << endl;
+                // 暫停一下讓玩家看到錯誤訊息（可依需求移除或改用 cin.get()）
+                cout << "按 Enter 鍵繼續...";
+                cin.get();
+                continue;
+            }
+
+            board[choice - 1] = mark;
+            status = checkWin();
+
+            if (status == -1) {
+                currentPlayer = (currentPlayer == 1) ? 2 : 1;
+            }
+        }
+
+        drawBoard();
+        if (status == 1) {
+            cout << "==>Player " << currentPlayer << " win" << endl;
+        } else {
+            cout << "==>Game draw" << endl;
+        }
+    }
+};
+
+int main() {
+    TicTacToe game;
+    game.run();
+    return 0;
+}
